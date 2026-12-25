@@ -136,3 +136,17 @@ test("a model can be added only after its test passed", async () => {
   app.restart();
   expect((await app.call("GET", "/api/settings")).body.models.at(-1).name).toBe("New One");
 });
+
+test("a model can be removed, except the judge", async () => {
+  const remove = (key: string) => app.call("DELETE", "/api/models", { key });
+  const run: Run = await app.ask("Why?", THREE);
+  const settings = (await remove("practice:alder")).body;
+  expect(settings.models.map((model: { key: string }) => model.key)).not.toContain("practice:alder");
+  app.restart();
+  expect((await app.call("GET", "/api/settings")).body.models).toHaveLength(settings.models.length);
+  // A past run keeps the models it used.
+  expect((await app.call("GET", `/api/runs/${run.id}`)).body.run).toEqual(run);
+
+  expect(await remove("practice:judge")).toEqual({ status: 400, body: { error: "Practice Judge is the judge. Choose another judge before removing it." } });
+  expect((await remove("practice:nobody")).status).toBe(404);
+});

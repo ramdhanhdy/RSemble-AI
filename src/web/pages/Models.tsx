@@ -26,13 +26,15 @@ export function ModelsPage() {
   const changeModel = (key: string, body: Partial<ModelView>) =>
     change("/models", { key, ...body }, { models: data.models.map((model) => (model.key === key ? { ...model, ...body } : model)) });
 
+  const remove = (key: string) => action.run(async () => setData(await call<SettingsView>("DELETE", "/models", { key })));
+
   return (
     <>
       <h1>Models</h1>
       <h2 className="eyebrow">Answering models</h2>
       <div className="card">
         {data.models.map((model) => (
-          <ModelRow key={model.key} model={model} onChange={(body) => changeModel(model.key, body)} />
+          <ModelRow key={model.key} model={model} onChange={(body) => changeModel(model.key, body)} onRemove={() => remove(model.key)} />
         ))}
       </div>
       <div className="row gap">
@@ -58,7 +60,7 @@ export function ModelsPage() {
   );
 }
 
-function ModelRow({ model, onChange }: { model: ModelView; onChange: (change: Partial<ModelView>) => void }) {
+function ModelRow({ model, onChange, onRemove }: { model: ModelView; onChange: (change: Partial<ModelView>) => void; onRemove: () => void }) {
   return (
     <div className="mrow">
       <input
@@ -75,6 +77,9 @@ function ModelRow({ model, onChange }: { model: ModelView; onChange: (change: Pa
         <span className={`small ${model.ready ? "soft" : "warn"}`}>{model.ready ? `via ${model.serviceName}` : model.needs}</span>
       </div>
       <EffortSelect label={`${model.name} effort`} value={model.effort} onChange={(effort) => onChange({ effort })} />
+      <button type="button" className="link small" aria-label={`Remove ${model.name}`} onClick={onRemove}>
+        Remove
+      </button>
     </div>
   );
 }

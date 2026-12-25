@@ -37,6 +37,15 @@ export function settingsRoutes({ store, gateway }: Tools, practice: boolean): Ho
     return c.json(await view());
   });
 
+  routes.delete("/models", async (c) => {
+    const { key } = await readBody(c);
+    const { models, judge } = store.settings;
+    const { name } = found(models.find((model) => modelKey(model) === key), "This model");
+    if (key === judge.key) throw new UserError(`${name} is the judge. Choose another judge before removing it.`);
+    store.saveSettings({ judge, models: models.filter((model) => modelKey(model) !== key) });
+    return c.json(await view());
+  });
+
   routes.put("/judge", async (c) => {
     const { key, effort } = await readBody(c);
     const { models } = store.settings;

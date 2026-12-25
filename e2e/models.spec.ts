@@ -94,3 +94,21 @@ test("nothing scrolls sideways at phone width", async ({ page }) => {
     await expectNoSidewaysScroll(page);
   }
 });
+
+test("a model can be removed, but not the judge", async ({ page }) => {
+  await page.goto("/#/models");
+  const fresh = `Practice Hazel ${Date.now()}`;
+  await page.getByRole("button", { name: "Add a model" }).click();
+  await page.getByLabel("Model name").fill(fresh);
+  await page.getByRole("button", { name: "Test", exact: true }).click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const row = page.getByRole("checkbox", { name: `${fresh} answers by default` });
+  await expect(row).toBeVisible();
+  await page.getByRole("button", { name: `Remove ${fresh}` }).click();
+  await expect(row).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Remove Practice Judge" }).click();
+  await expect(page.getByText("Practice Judge is the judge. Choose another judge before removing it.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Practice Judge answers by default" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+});
