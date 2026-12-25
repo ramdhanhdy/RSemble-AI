@@ -22,11 +22,12 @@ export function RunPage({ id }: { id: string }) {
       await reload();
     });
 
+  if (error && !data?.run) return <Problem text={error} />;
   if (live?.phase === "failed") return <Problem text={live.error ?? ""} />;
-  if (live && live.phase !== "combining" && !(live.phase === "finished" && data?.run)) return <LiveProgress state={live} onStop={stop} />;
+  if (live && live.phase !== "combining") return <LiveProgress state={live} onStop={stop} />;
   return (
     <>
-      <Problem text={error || actionError} />
+      <Problem text={actionError} />
       {data?.run && <RunResult run={data.run} combining={live?.phase === "combining"} onStart={start} onStop={stop} />}
     </>
   );

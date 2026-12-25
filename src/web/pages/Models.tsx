@@ -84,7 +84,7 @@ function JudgeCard({ settings, onChange }: { settings: SettingsView; onChange: (
   const current = models.find((model) => model.key === judge.key);
   let note = { text: "The judge scores every answer without seeing which model wrote it. It also writes the combined answer.", warn: false };
   if (current && !current.ready) {
-    note = { text: `${current.name} cannot judge yet: ${current.needs.toLowerCase()}. See Connections below.`, warn: true };
+    note = { text: `${current.name} cannot judge yet. ${current.needs}. See Connections below.`, warn: true };
   } else if (current?.on) {
     note = { text: `${current.name} is also answering, so it would score its own answer. Pick a judge that is not answering.`, warn: true };
   }

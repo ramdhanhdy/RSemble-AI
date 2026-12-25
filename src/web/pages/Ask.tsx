@@ -84,7 +84,7 @@ function AskForm({ settings }: { settings: SettingsView }) {
         </button>
       </p>
       {tooFew && !open.pick && <p className="small warn">{TOO_FEW} Press Change, or connect a service on the Models page.</p>}
-      {judge && !judge.ready && <p className="small warn">{judge.name} cannot judge yet: {judge.needs.toLowerCase()}. See Models.</p>}
+      {judge && !judge.ready && <p className="small warn">{judge.name} cannot judge yet. {judge.needs}. See Models.</p>}
       {open.pick && (
         <div className="card">
           <h2>Who answers this question</h2>

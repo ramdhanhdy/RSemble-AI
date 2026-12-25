@@ -16,10 +16,11 @@ export function SetRunPage({ id }: { id: string }) {
     else if (last?.phase !== "failed") void reload();
   });
   if (data?.result) return <SetResult result={data.result} />;
+  if (error) return <Problem text={error} />;
   if (live?.phase === "failed") return <Problem text={live.error ?? ""} />;
   return (
     <>
-      <Problem text={error || stopError} />
+      <Problem text={stopError} />
       {live && <LiveProgress state={live} onStop={() => run(() => call("POST", `/live/${id}/stop`))} />}
     </>
   );

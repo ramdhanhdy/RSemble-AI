@@ -64,8 +64,10 @@ export function useLive(initial: LiveState | undefined, onOver: (last?: LiveStat
     const source = new EventSource(`/api/live/${id}`);
     source.addEventListener("message", (event) => {
       const next = JSON.parse(event.data as string) as LiveState;
-      setState(next);
-      if (next.phase !== "finished" && next.phase !== "stopped" && next.phase !== "failed") return;
+      const saved = next.phase === "finished" || next.phase === "stopped";
+      // Until the page has loaded what was saved, the state before it stays on screen.
+      if (!saved) setState(next);
+      if (!saved && next.phase !== "failed") return;
       source.close();
       over.current(next);
     });
@@ -73,7 +75,10 @@ export function useLive(initial: LiveState | undefined, onOver: (last?: LiveStat
     source.addEventListener("error", () => {
       if (source.readyState === EventSource.CLOSED) over.current();
     });
-    return () => source.close();
+    return () => {
+      source.close();
+      setState(undefined);
+    };
   }, [id]);
   return initial && (state ?? initial);
 }
