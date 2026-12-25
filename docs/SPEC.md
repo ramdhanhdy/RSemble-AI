@@ -34,8 +34,9 @@ Rules for the rebuild:
 ### Run (the same page, while it works and when it is done)
 
 While working:
-- One row per model: Waiting, Writing with a live word count, Done with the time taken, or Failed with the reason in plain words.
+- One row per model: Waiting, Thinking with the seconds so far (the model is reasoning and has written nothing yet), Writing with a live word count, Done with the time taken, or Failed with the reason in plain words.
 - Then one line: the judge is judging, names hidden.
+- **Judge the N answers now** appears as soon as two answers are done and at least one model is still working. It cancels the models that are still working and judges the answers that are in. Those models are listed in the result as "Stopped early", not as failed. In a set run it applies to the question in progress.
 - Stop cancels every call. A stopped run is not saved.
 
 When done:
@@ -66,7 +67,8 @@ Special cases:
 ### Models
 
 - **Answering models**: each has an on/off switch (answers by default), the service it comes through, and an effort setting.
-- **Add a model**: choose the service, type the model name, press Test. Add is enabled only after the test passes.
+- **Add a model**: choose the service, type the model name, press Test. Add is enabled only after the test passes. The typed text is matched first against the names of the models already in the list, then against the service's known models by id and by name, ignoring upper and lower case. If nothing matches, it is tried as the service's own id. When the service does not know it, the message says so and shows what an id looks like for that service.
+- **Remove**: every model has a Remove link. The current judge cannot be removed until another judge is chosen. Past runs keep the models they used.
 - **Judge**: one model and its effort. If the judge is also switched on as an answering model, warn that it would score its own answer.
 - **Connections**: each service says whether it is ready. If not, it says exactly what to do. Each has a Test button.
 
@@ -80,6 +82,7 @@ Navigation has four entries: Ask, Sets, History, Models. A light and a dark them
 4. **A run records what it used.** The question, notes, models, efforts, judge, every answer, every score and reason, the combined answer, times and any errors.
 5. **Keys stay on the server.** The browser never receives a key or token. Keys and tokens are never written into a run, a log or an error message.
 6. **The server listens on this computer only** (127.0.0.1).
+7. **Error messages say what happened.** "Refused" is used only when the service answered with an error. When the connection dropped or no answer came, the message says the connection was lost or that the service did not answer.
 
 ## How it is built
 

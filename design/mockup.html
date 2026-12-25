@@ -90,7 +90,7 @@ const pages = {
   const p = st.cur.m;
   return `<h1 id="wt">Getting ${p.length} answers</h1><p class="soft">${esc(cut(st.cur.q, 150))}</p>
   ${p.map(m => `<div class="card prog"><div class="row"><b>${m.n}</b><span class="soft small push">Waiting</span></div><div class="bar"><i></i></div></div>`).join('')}
-  <div class="row" style="margin-top:18px"><button class="btn" data-go="ask">Stop</button></div>`;
+  <div class="row" style="margin-top:18px"><button class="btn main" data-act="judgenow" id="jnow" hidden></button><button class="btn" data-go="ask">Stop</button></div>`;
  },
  result() {
   const r = st.cur; if (!r) return pages.ask();
@@ -105,7 +105,7 @@ const pages = {
   ${others.map(m => `<details class="card"><summary><b>${m.n}</b><span class="score">${m.s[1].toFixed(1)}</span></summary><div class="answer">${paras(m.a)}</div><div class="why small"><b>Good:</b> ${m.why}<br><span class="soft"><b>Missed:</b> ${m.lost}</span></div></details>`).join('')}
   <p class="eyebrow">Across the answers</p><div class="card"><b>They agree</b><ul class="plain"><li>Cancellations rose in both customer groups.</li><li>The overall rate fell because more customers moved to yearly plans.</li></ul>
    <b style="display:block;margin-top:12px">They differ</b><ul class="plain"><li>One answer still calls the year an improvement. The others do not.</li></ul></div>
-  <p class="small soft" style="margin-top:18px">Judged by ${st.judge} with the model names hidden · 25 Dec · 48 seconds</p>`;
+  <p class="small soft" style="margin-top:18px">Judged by ${st.judge} with the model names hidden · 25 Dec · 48 seconds${r.early && r.early.length ? ' · Stopped early: ' + r.early.join(', ') : ''}</p>`;
  },
  sets() {
   return `<h1>Sets</h1><p class="soft">A set is a list of questions you ask together, to see which model does best on your kind of work.</p>
@@ -137,7 +137,7 @@ const pages = {
   const clash = M.some(m => m.on && m.n === st.judge);
   return `<h1>Models</h1>
   <p class="eyebrow" style="margin-top:0">Answering models</p><div class="card">
-  ${M.map((m, i) => `<div class="mrow"><input type="checkbox" class="switch" data-act="sw" data-i="${i}" ${m.on && !m.needsKey ? 'checked' : ''} ${m.needsKey ? 'disabled' : ''} aria-label="${m.n} answers by default"><div class="who"><b>${m.n}</b><br><span class="small ${m.needsKey ? 'warn' : 'soft'}">${m.needsKey ? 'Needs a Gemini key' : 'via ' + m.via}</span></div><label class="small soft">Effort <select aria-label="${m.n} effort">${['Default','Low','Medium','High'].map(e => `<option ${e === m.eff ? 'selected' : ''}>${e}</option>`).join('')}</select></label></div>`).join('')}
+  ${M.map((m, i) => `<div class="mrow"><input type="checkbox" class="switch" data-act="sw" data-i="${i}" ${m.on && !m.needsKey ? 'checked' : ''} ${m.needsKey ? 'disabled' : ''} aria-label="${m.n} answers by default"><div class="who"><b>${m.n}</b><br><span class="small ${m.needsKey ? 'warn' : 'soft'}">${m.needsKey ? 'Needs a Gemini key' : 'via ' + m.via}</span></div><label class="small soft">Effort <select aria-label="${m.n} effort">${['Default','Low','Medium','High'].map(e => `<option ${e === m.eff ? 'selected' : ''}>${e}</option>`).join('')}</select></label><button class="link small" data-act="rm" data-i="${i}">Remove</button></div>`).join('')}
   </div><div class="row" style="margin-top:12px"><button class="btn" data-act="toggle" data-t="add" aria-expanded="false">Add a model</button></div>
   <div class="card" id="add" hidden><div class="row"><select aria-label="Provider" id="addVia"><option>OpenRouter</option><option>Umans</option><option>ChatGPT plan</option></select><input type="text" id="addId" placeholder="Model name, e.g. Qwen 4 Max" style="flex:1;min-width:180px"></div>
    <div class="row" style="margin-top:12px"><button class="btn" data-act="test">Test</button><button class="btn main" data-act="addm" id="addBtn" disabled>Add</button><span class="small soft" id="testOut">Test the model before adding it.</span></div></div>
@@ -174,6 +174,8 @@ function simulate() {
   const cards = [...document.querySelectorAll('.prog')]; let t = 0;
   st.timer = setInterval(() => { t++;
     cards.forEach((c, i) => { const w = Math.min(100, Math.max(0, t - i) * (12 - i * 1.6)); c.querySelector('i').style.width = w + '%'; c.querySelector('span').textContent = w >= 100 ? `Done · ${14 + i * 5} s` : w > 0 ? `Writing · ${Math.round(w * 2.3)} words` : 'Waiting'; });
+    const done = cards.filter(c => c.querySelector('span').textContent.startsWith('Done')).length, jn = document.getElementById('jnow');
+    jn.hidden = !(done >= 2 && done < cards.length); jn.textContent = `Judge the ${done} answers now`;
     if (cards.every(c => c.querySelector('span').textContent.startsWith('Done'))) { document.getElementById('wt').textContent = `${st.judge} is judging, names hidden`; st.wait = (st.wait || 0) + 1;
       if (st.wait > 9) { clearInterval(st.timer); st.wait = 0; const r = st.cur; st.runs.unshift({q: r.q, best: r.m[0].n, score: r.m[0].s[1], n: r.m.length, when: 'Today', sample: true}); go('result'); } }
   }, 170);
@@ -188,6 +190,9 @@ document.addEventListener('click', e => {
    case 'toggle': { const el = document.getElementById(d.t); el.hidden = !el.hidden; b.setAttribute('aria-expanded', String(!el.hidden)); break; }
    case 'chip': { const m = M[d.i]; m.on = !m.on; b.setAttribute('aria-pressed', String(m.on)); syncAsk(); break; }
    case 'run': { const jn = document.getElementById('jn'); st.notes = jn ? jn.value : ''; st.cur = {q: document.getElementById('q').value.trim(), m: [...picked()].sort((x, y) => y.s[1] - x.s[1]), mix: false}; go('wait'); break; }
+   case 'judgenow': { clearInterval(st.timer); const fin = [...document.querySelectorAll('.prog')].map(c => c.querySelector('span').textContent.startsWith('Done')); const r = st.cur;
+     r.early = r.m.filter((_, i) => !fin[i]).map(m => m.n); r.m = r.m.filter((_, i) => fin[i]); st.runs.unshift({q: r.q, best: r.m[0].n, score: r.m[0].s[1], n: r.m.length, when: 'Today', sample: true}); go('result'); break; }
+   case 'rm': { const m = M[d.i]; if (m.n === st.judge) say(`${m.n} is the judge. Choose another judge before removing it.`); else { M.splice(d.i, 1); render(); } break; }
    case 'mix': st.cur.mix = d.v === '1'; if (st.runs[0] && st.runs[0].sample) st.runs[0].mix = st.cur.mix; render(); break;
    case 'copy': { const text = (st.cur.mix ? MIX : st.cur.m[0].a).join('\n\n'); const done = x => { b.textContent = x; }; navigator.clipboard ? navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Copy blocked by the browser')) : done('Copy blocked by the browser'); break; }
    case 'open': st.cur = {q: SETQ[1].q, m: M.filter(m => m.s).sort((x, y) => y.s[1] - x.s[1]), mix: false}; go('result'); break;
