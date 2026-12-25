@@ -8,7 +8,7 @@ You can also save a list of questions as a set and run it to see which model doe
 
 *A result in practice mode, which uses built-in answers and calls no AI model.*
 
-This is a rebuild from scratch. The earlier, much larger version is kept on the `first-version` branch.
+This is a rebuild from scratch. The earlier, much larger version is kept on the `legacy` branch.
 
 - What it does and how it is built: [docs/SPEC.md](docs/SPEC.md)
 - How it looks and moves: [design/DESIGN.md](design/DESIGN.md)
