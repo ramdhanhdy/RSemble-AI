@@ -84,6 +84,12 @@ test("a service that cannot be reached is named", async () => {
   await expect(gateway.stream(luna, { prompt: "Hi" }, { signal })).rejects.toThrow("OpenRouter could not be reached.");
 });
 
+test("a connection that drops in the middle of an answer is called lost, not refused", async () => {
+  answer = { pieces: ["Hello"], drop: true };
+  await expect(gateway.stream(luna, { prompt: "Hi" }, { signal })).rejects.toThrow("The connection to OpenRouter was lost before the answer finished.");
+  await expect(gateway.stream(kimi, { prompt: "Hi" }, { signal })).rejects.toThrow("The connection to Umans was lost before the answer finished.");
+});
+
 test("an answer cut off by the length limit is a failure", async () => {
   answer = { pieces: ["Half an ans"], stop: "length" };
   await expect(gateway.stream(kimi, { prompt: "Hi" }, { signal })).rejects.toThrow("cut off");

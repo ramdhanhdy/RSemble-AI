@@ -8,7 +8,7 @@ export interface Received {
   body: Record<string, any>;
 }
 
-export type Answer = { pieces: string[]; stop?: "length"; hang?: boolean } | { status: number; body: string };
+export type Answer = { pieces: string[]; stop?: "length"; hang?: boolean; drop?: boolean } | { status: number; body: string };
 
 const event = (data: object, name?: string) => `${name ? `event: ${name}\n` : ""}data: ${JSON.stringify(data)}\n\n`;
 
@@ -53,6 +53,8 @@ export async function startStandIn(answer: (request: Received) => Answer) {
     for (const line of events(reply.pieces, reply.stop)) {
       response.write(line);
       if (reply.hang) return;
+      // The piece goes out first, so the drop comes in the middle of the answer.
+      if (reply.drop) return void setTimeout(() => response.destroy(), 50);
     }
     response.end();
   });

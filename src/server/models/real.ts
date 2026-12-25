@@ -98,8 +98,8 @@ export function createRealGateway({ envFile, dataFolder, addresses = {} }: RealO
       ? `${service.name} did not accept the key.`
       : "The ChatGPT sign-in was not accepted. Run npm run login:chatgpt again.";
     const secrets = await secretsIn(readKeys(envFile), store);
-    const failed = status !== undefined && status >= 400 ? { status } : {};
-    return new ModelError(plainReason({ service: service.name, ...failed, detail: message.errorMessage ?? "", refused, secrets }));
+    const answered = status === undefined ? {} : { status };
+    return new ModelError(plainReason({ service: service.name, ...answered, detail: message.errorMessage ?? "", refused, secrets }));
   }
 
   async function test(id: string, name?: string): Promise<TestResult> {
