@@ -34,7 +34,7 @@ Rules for the rebuild:
 ### Run (the same page, while it works and when it is done)
 
 While working:
-- One row per model: Waiting, Thinking with the seconds so far (the model is reasoning and has written nothing yet), Writing with a live word count, Done with the time taken, or Failed with the reason in plain words.
+- One row per model: Waiting, Writing with a live word count, Done with the time taken, or Failed with the reason in plain words.
 - Then one line: the judge is judging, names hidden.
 - **Judge the N answers now** appears as soon as two answers are done and at least one model is still working. It cancels the models that are still working and judges the answers that are in. Those models are listed in the result as "Stopped early", not as failed. In a set run it applies to the question in progress.
 - Stop cancels every call. A stopped run is not saved.

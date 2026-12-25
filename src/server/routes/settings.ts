@@ -32,7 +32,8 @@ export function settingsRoutes({ store, gateway }: Tools, practice: boolean): Ho
     const key = modelKey(added);
     if (!passed.has(key)) throw new UserError("Test the model before adding it.");
     const { models, judge } = store.settings;
-    if (models.some((model) => modelKey(model) === key)) throw new UserError(`${added.name} is already in the list.`);
+    const listed = models.find((model) => modelKey(model) === key);
+    if (listed) throw new UserError(`${listed.name} is already in the list.`);
     store.saveSettings({ judge, models: [...models, added] });
     return c.json(await view());
   });
@@ -56,7 +57,10 @@ export function settingsRoutes({ store, gateway }: Tools, practice: boolean): Ho
 
   routes.post("/test", async (c) => {
     const { service, name } = await readBody(c);
-    const result = await gateway.test(text(service), text(name) || undefined);
+    const typed = text(name);
+    // A name that is already in the list stands for that model.
+    const listed = store.settings.models.find((model) => model.service === service && model.name.toLowerCase() === typed.toLowerCase());
+    const result = await gateway.test(text(service), listed?.modelId ?? (typed || undefined));
     if (result.ok && result.model) passed.add(modelKey(result.model));
     return c.json(result);
   });

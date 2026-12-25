@@ -41,7 +41,7 @@ export function AddModel({ services, onAdded }: { services: ServiceStatus[]; onA
           type="text"
           className="grow"
           aria-label="Model name"
-          placeholder="Model name, e.g. Qwen4 Max"
+          placeholder="Model name or id, e.g. Qwen4 Max"
           value={name}
           disabled={busy}
           onChange={(event) => edit(() => setName(event.target.value))}

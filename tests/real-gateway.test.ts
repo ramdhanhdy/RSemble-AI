@@ -130,5 +130,14 @@ test("testing a model accepts its id or its known name", async () => {
   expect((await gateway.test("umans", "umans-brand-new")).model).toEqual({ service: "umans", modelId: "umans-brand-new", name: "umans-brand-new" });
   expect(standIn.received.map((request) => request.body.model)).toEqual(["qwen/qwen4-max", "umans-brand-new"]);
   answer = { status: 404, body: "{}" };
-  expect(await gateway.test("umans", "umans-nope")).toEqual({ ok: false, message: "Umans does not know this model." });
+  expect(await gateway.test("umans", "Some Name")).toEqual({
+    ok: false,
+    message: "Umans does not know this model. Type the id Umans uses for it, such as umans-flash.",
+  });
+  answer = { status: 400, body: JSON.stringify({ error: { message: "Some Name is not a valid model ID", code: 400 } }) };
+  expect((await gateway.test("openrouter", "Some Name")).message).toBe(
+    "OpenRouter does not know this model. Type the id OpenRouter uses for it, such as openai/gpt-5.6-luna.",
+  );
+  // Testing the service itself gives no advice about names.
+  expect((await gateway.test("openrouter")).message).toBe("OpenRouter does not know this model.");
 });

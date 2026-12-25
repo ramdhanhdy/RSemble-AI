@@ -150,3 +150,9 @@ test("a model can be removed, except the judge", async () => {
   expect(await remove("practice:judge")).toEqual({ status: 400, body: { error: "Practice Judge is the judge. Choose another judge before removing it." } });
   expect((await remove("practice:nobody")).status).toBe(404);
 });
+
+test("testing a name that is already in the list finds that model", async () => {
+  const tested = (await app.call("POST", "/api/test", { service: "practice", name: " practice ALDER " })).body;
+  expect(tested.model).toMatchObject({ service: "practice", modelId: "alder" });
+  expect((await app.call("POST", "/api/models", tested.model)).body.error).toBe("Practice Alder is already in the list.");
+});

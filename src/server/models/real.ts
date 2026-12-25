@@ -6,7 +6,7 @@ import { CHATGPT_PROVIDER, type ChatGptStore, createChatGptStore } from "./chatg
 import { ModelError, type ModelGateway, type ModelRequest, type StreamOptions, type TestResult } from "./gateway.ts";
 import { type Keys, type KeyName, readKeys } from "./keys.ts";
 import { listing, type ServiceState } from "./listing.ts";
-import { plainReason } from "./plain-errors.ts";
+import { plainReason, unknownModel } from "./plain-errors.ts";
 import { createServices, MAX_ANSWER_TOKENS, plainModel, type Service } from "./services.ts";
 
 const LONGEST_WAIT_MINUTES = 15;
@@ -114,6 +114,8 @@ export function createRealGateway({ envFile, dataFolder, addresses = {} }: RealO
     try {
       await ask(service, model, "default", TEST_REQUEST, { signal: AbortSignal.timeout(60_000) });
     } catch (error) {
+      const advice = name && error instanceof Error && error.message === unknownModel(service.name);
+      if (advice) return { ok: false, message: `${error.message} Type the id ${service.name} uses for it, such as ${service.testModel}.` };
       if (error instanceof ModelError) return { ok: false, message: error.message };
       return { ok: false, message: `${name ? shown : service.name} did not answer within a minute.` };
     }
