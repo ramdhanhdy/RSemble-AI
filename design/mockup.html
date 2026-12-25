@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSemble: design preview</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0c0c0e;--surface:#151518;--line:#28282e;--text:#ececee;--soft:#a0a0a9;--accent:#22d3ee;--on-accent:#04181c;--warn:#f5c26b;--r:12px}
+[data-theme=light]{--bg:#f8f8f6;--surface:#fff;--line:#e2e2dd;--text:#18181b;--soft:#5f5f68;--accent:#0e7490;--on-accent:#fff;--warn:#8a5a00}
+html{background:var(--bg)}
+body{color:var(--text);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,textarea,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.note{background:var(--surface);border-bottom:1px solid var(--line);color:var(--soft);text-align:center;font-size:14px;padding:6px 14px}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding-top:14px;padding-bottom:6px}
+.brand{font-weight:700;font-size:18px;margin-right:auto;padding:8px 0}
+.tab,.btn,.link{cursor:pointer;background:none;border:1px solid transparent;border-radius:10px}
+.tab{padding:8px 12px;color:var(--soft);min-height:40px}.tab:hover{color:var(--text)}.tab[aria-current=page]{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+.btn{border-color:var(--line);padding:9px 16px;min-height:44px}.btn:hover{border-color:var(--soft)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:650}.btn.main:disabled{opacity:.4;cursor:default}
+.link{color:var(--accent);padding:2px 4px;min-height:32px}.link:hover{text-decoration:underline}
+main{padding-top:10px;padding-bottom:96px}
+h1{font-size:28px;line-height:1.25;margin:28px 0 18px;letter-spacing:-.01em}h2{font-size:19px;line-height:1.35}
+.eyebrow{font-size:14px;color:var(--soft);margin:30px 0 10px}
+.soft{color:var(--soft)}.small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.push{margin-left:auto}
+textarea,input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+select{width:auto;min-height:40px}
+.ask{padding:6px}.ask textarea{border:0;background:none;min-height:140px;resize:vertical;font-size:17px;padding:14px}.ask textarea:focus{outline:0}.ask:focus-within{border-color:var(--accent)}
+.ask .row{padding:6px 8px 8px}
+.chip{cursor:pointer;background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--soft);min-height:38px}.chip[aria-pressed=true]{border-color:var(--accent);color:var(--text)}
+.bar{height:3px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease-out}
+.tag{color:var(--accent);font-weight:650;font-size:14px}
+.score{font-weight:700;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.score small{color:var(--soft);font-weight:400;font-size:14px}
+.answer{margin-top:14px;font-size:17px;line-height:1.65}.answer p+p{margin-top:12px}
+.why{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+details summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;min-height:30px}summary::-webkit-details-marker{display:none}
+details summary .score{margin-left:auto}details summary:after{content:"Read";color:var(--accent);font-size:14px;min-width:40px;text-align:right}details[open] summary:after{content:"Close"}
+.item{display:block;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-top:10px}.item:hover{border-color:var(--soft)}
+ul.plain{list-style:none;padding:0}ul.plain li{padding:6px 0 6px 18px;position:relative}ul.plain li:before{content:"";position:absolute;left:2px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--soft)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:400;color:var(--soft);font-size:14px}td.top{color:var(--accent);font-weight:700}tr:last-child td{border-bottom:0}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.mrow:last-child{border-bottom:0}.mrow .who{flex:1;min-width:150px}
+.switch{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s ease-out}.switch:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--text);transition:transform .15s ease-out}.switch:checked{background:var(--accent)}.switch:checked:after{transform:translateX(18px);background:var(--on-accent)}
+.warn{color:var(--warn)}
+[hidden]{display:none!important}
+@media(max-width:560px){h1{font-size:24px}.card{padding:16px}.brand{flex-basis:100%;padding-bottom:0}.tab{padding:8px 10px}.ask .main{width:100%}.ask .push{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="note">Design preview with sample content. No AI model is called.</div>
+<header><div class="wrap"><span class="brand">RSemble</span>
+<button class="tab" data-go="ask">Ask</button><button class="tab" data-go="sets">Sets</button><button class="tab" data-go="history">History</button><button class="tab" data-go="models">Models</button>
+<button class="tab" data-act="theme" id="themeBtn">Light</button></div></header>
+<main class="wrap" id="view"></main>
+<script>
+(() => {
+const view = document.getElementById('view');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const paras = a => a.map(p => `<p>${p}</p>`).join('');
+const cut = (t, n) => t.length > n ? t.slice(0, n).trimEnd() + '…' : t;
+const SETQ = [
+ {t:'Board meeting', q:'Revenue grew 18% this year but cash in the bank fell by a third. What should the CEO tell the board in two minutes?'},
+ {t:'Losing customers', q:'Our overall cancellation rate fell from 9.5% to 8.1% this year. Monthly customers went from 12% to 14%, and yearly customers from 2.5% to 3%. Yearly customers grew from 30% to 55% of the total. Are we getting better at keeping customers?'},
+ {t:'Free competitor', q:'A competitor just made its basic plan free. We charge $12 a month for ours. What should we do in the next 30 days?'}];
+const M = [
+ {n:'Kimi K3', via:'Umans', on:true, eff:'High', s:[4.3,4.6,4.0], why:'Shows that both groups got worse, explains why the total still fell, and says what to track next.', lost:'Gives no estimate of the money lost.', a:['No. Both groups are cancelling more often than last year: monthly customers went from 12% to 14%, and yearly customers from 2.5% to 3%.','The overall rate fell because yearly customers, who rarely cancel, now make up 55% of the total instead of 30%. The mix changed, while loyalty got worse.','Track the two groups separately every month, and look first at why monthly customers leave.']},
+ {n:'GPT-5.6 Luna', via:'OpenRouter', on:true, eff:'Default', s:[4.9,4.1,3.5], why:'Correct, with a clear calculation.', lost:'Longer than it needs to be.', a:['No. If the customer mix had stayed the same as last year, the overall rate would have risen to about 10.7%. The fall comes from the move to yearly plans.']},
+ {n:'Grok 4.5', via:'OpenRouter', on:true, eff:'Default', s:[4.6,4.1,3.4], why:'Correct and brief.', lost:'Leaves out the calculation.', a:['No. Both groups got worse. You have more yearly customers, and that hides it.']},
+ {n:'GLM 5.2', via:'Umans', on:true, eff:'High', s:[4.0,4.2,3.5], why:'Reaches the right conclusion and explains the change in mix.', lost:'Does not say what to do next.', a:['Not really. Cancellations rose in both groups. The overall figure improved only because more customers are now on yearly plans, which have a much lower rate.']},
+ {n:'DeepSeek V4 Flash', via:'OpenRouter', on:true, eff:'Default', s:[3.5,3.4,3.3], why:'Notices that monthly cancellations rose.', lost:'Still calls the overall result an improvement.', a:['Partly. The overall rate improved, which is a good sign, but monthly cancellations rose to 14% and need attention.']},
+ {n:'Gemini 3.8 Flash', via:'Gemini', on:false, eff:'Default', needsKey:true}];
+const MIX = ['No. Both groups are cancelling more often: monthly customers went from 12% to 14%, and yearly customers from 2.5% to 3%.','The overall rate fell only because yearly customers, who rarely cancel, grew from 30% to 55% of the total. With last year’s mix it would have risen to about 10.7%.','Track the two groups separately each month, and start with why monthly customers leave.'];
+const st = {judge:'GPT-5.6 Sol', judgeEff:'High', notes:'', runs:[{q:'Should we raise prices before or after the redesign ships?', best:'GPT-5.6 Luna', score:4.4, n:5, when:'22 Dec', sample:false}], cur:null, timer:null, draft:''};
+const picked = () => M.filter(m => m.on && !m.needsKey);
+const go = h => { location.hash = '#/' + h; };
+const setup = () => `${picked().map(m => m.n).join(', ')} · judged by ${st.judge}`;
+
+const pages = {
+ ask() {
+  const p = picked();
+  return `<h1>What do you want answered?</h1>
+  <div class="card ask"><textarea id="q" aria-label="Your question" placeholder="Type or paste your question">${esc(st.draft)}</textarea>
+   <div class="row"><button class="link" data-act="sample">Use the sample question</button><button class="btn main push" data-act="run" id="runBtn">Ask ${p.length} models</button></div></div>
+  <p class="small soft" style="margin-top:14px">${esc(setup())} <button class="link small" data-act="toggle" data-t="pick" aria-expanded="false">Change</button> <button class="link small" data-act="toggle" data-t="notes" aria-expanded="false">Add judging notes</button></p>
+  <div class="card" id="pick" hidden><h2>Who answers this question</h2><div class="row" style="margin-top:12px">${M.map((m, i) => `<button class="chip" data-act="chip" data-i="${i}" aria-pressed="${m.on && !m.needsKey}" ${m.needsKey ? 'disabled title="Needs a key. See Models."' : ''}>${m.n}</button>`).join('')}</div>
+   <p class="small soft" style="margin-top:12px" id="pickNote"></p></div>
+  <div class="card" id="notes" hidden><h2>Judging notes</h2><p class="small soft">Tell the judge what matters for this question. Leave empty for general judgement.</p><textarea id="jn" style="margin-top:10px;min-height:72px" placeholder="Prefer answers that show the calculation.">${esc(st.notes)}</textarea></div>
+  <p class="eyebrow">Recent</p>${st.runs.slice(0, 3).map(runItem).join('')}`;
+ },
+ wait() {
+  const p = st.cur.m;
+  return `<h1 id="wt">Getting ${p.length} answers</h1><p class="soft">${esc(cut(st.cur.q, 150))}</p>
+  ${p.map(m => `<div class="card prog"><div class="row"><b>${m.n}</b><span class="soft small push">Waiting</span></div><div class="bar"><i></i></div></div>`).join('')}
+  <div class="row" style="margin-top:18px"><button class="btn" data-go="ask">Stop</button></div>`;
+ },
+ result() {
+  const r = st.cur; if (!r) return pages.ask();
+  const [b, ...rest] = r.m; const others = r.mix ? r.m : rest;
+  const head = r.mix
+   ? `<div class="card"><span class="tag">Combined answer</span><h2>Written by ${st.judge} from ${r.m.length} answers</h2><div class="answer">${paras(MIX)}</div><div class="row" style="margin-top:18px"><button class="btn main" data-act="copy">Copy answer</button><button class="btn" data-act="mix" data-v="0">Back to the best answer</button></div></div>`
+   : `<div class="card"><div class="row"><div><span class="tag">Best answer</span><h2>${b.n}</h2></div><span class="score push">${b.s[1].toFixed(1)} <small>of 5</small></span></div><div class="answer">${paras(b.a)}</div>
+     <div class="why small"><b>Why it won:</b> ${b.why}<br><span class="soft"><b>What it missed:</b> ${b.lost}</span></div>
+     <div class="row" style="margin-top:18px"><button class="btn main" data-act="copy">Copy answer</button><button class="btn" data-act="mix" data-v="1">Combine all ${r.m.length} into one</button></div></div>`;
+  return `<p class="soft" style="margin-top:22px">${esc(r.q)}</p>${head}
+  <p class="eyebrow">${r.mix ? 'The answers it used' : 'Other answers'}</p>
+  ${others.map(m => `<details class="card"><summary><b>${m.n}</b><span class="score">${m.s[1].toFixed(1)}</span></summary><div class="answer">${paras(m.a)}</div><div class="why small"><b>Good:</b> ${m.why}<br><span class="soft"><b>Missed:</b> ${m.lost}</span></div></details>`).join('')}
+  <p class="eyebrow">Across the answers</p><div class="card"><b>They agree</b><ul class="plain"><li>Cancellations rose in both customer groups.</li><li>The overall rate fell because more customers moved to yearly plans.</li></ul>
+   <b style="display:block;margin-top:12px">They differ</b><ul class="plain"><li>One answer still calls the year an improvement. The others do not.</li></ul></div>
+  <p class="small soft" style="margin-top:18px">Judged by ${st.judge} with the model names hidden · 25 Dec · 48 seconds</p>`;
+ },
+ sets() {
+  return `<h1>Sets</h1><p class="soft">A set is a list of questions you ask together, to see which model does best on your kind of work.</p>
+  <button class="item" data-go="set"><b>Business cases</b><br><span class="soft small">3 questions · last run 20 Dec · best average: Kimi K3, 4.30</span></button>
+  <div class="row" style="margin-top:16px"><button class="btn" data-act="say" data-m="In the app this opens an empty set where you name it and add questions.">New set</button><span class="small soft" id="said"></span></div>`;
+ },
+ set() {
+  return `<p class="small" style="margin-top:22px"><button class="link" data-go="sets">Sets</button></p><h1 style="margin-top:6px">Business cases</h1>
+  ${SETQ.map((x, i) => `<div class="card"><div class="row"><b>${i + 1}. ${x.t}</b><button class="link small push" data-act="say" data-m="In the app you edit the title and question here.">Edit</button></div><p class="soft" style="margin-top:6px">${esc(x.q)}</p></div>`).join('')}
+  <div class="row" style="margin-top:16px"><button class="btn main" data-go="setresult">Run this set with ${picked().length} models</button><button class="btn" data-act="say" data-m="In the app this adds a question.">Add a question</button><span class="small soft" id="said"></span></div>
+  <p class="eyebrow">Past runs of this set</p><button class="item" data-go="setresult"><b>20 Dec</b> <span class="soft small">· 5 models · judged by ${st.judge}</span></button>`;
+ },
+ setresult() {
+  const rows = M.filter(m => m.s).map(m => ({...m, avg: m.s.reduce((a, b) => a + b, 0) / m.s.length})).sort((a, b) => b.avg - a.avg);
+  const tops = SETQ.map((_, i) => Math.max(...rows.map(r => r.s[i])));
+  return `<p class="small" style="margin-top:22px"><button class="link" data-go="set">Business cases</button></p><h1 style="margin-top:6px">Kimi K3 had the best average</h1>
+  <div class="card"><table><thead><tr><th>Model</th>${SETQ.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Average</th></tr></thead><tbody>
+  ${rows.map((r, k) => `<tr><td>${r.n}</td>${r.s.map((v, i) => `<td class="${v === tops[i] ? 'top' : ''}">${v.toFixed(1)}</td>`).join('')}<td class="${k === 0 ? 'top' : ''}">${r.avg.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="eyebrow">Questions</p>${SETQ.map((x, i) => `<button class="item" ${i === 1 ? 'data-act="open"' : 'data-act="say" data-m="This preview has answers for question 2 only."'}><b>${i + 1}. ${x.t}</b> <span class="soft small">· best: ${rows.find(r => r.s[i] === tops[i]).n}, ${tops[i].toFixed(1)}</span></button>`).join('')}
+  <p class="small soft" style="margin-top:14px" id="said"></p>
+  <p class="small soft" style="margin-top:8px">Judged by ${st.judge} with the model names hidden · 20 Dec. No model won every question, so each score stays next to its question.</p>`;
+ },
+ history() {
+  return `<h1>History</h1><input type="text" id="find" placeholder="Search your questions" aria-label="Search your questions">
+  <div id="hist">${histList('')}</div>`;
+ },
+ models() {
+  const names = [...M.filter(m => !m.needsKey).map(m => m.n), 'GPT-5.6 Sol'];
+  const clash = M.some(m => m.on && m.n === st.judge);
+  return `<h1>Models</h1>
+  <p class="eyebrow" style="margin-top:0">Answering models</p><div class="card">
+  ${M.map((m, i) => `<div class="mrow"><input type="checkbox" class="switch" data-act="sw" data-i="${i}" ${m.on && !m.needsKey ? 'checked' : ''} ${m.needsKey ? 'disabled' : ''} aria-label="${m.n} answers by default"><div class="who"><b>${m.n}</b><br><span class="small ${m.needsKey ? 'warn' : 'soft'}">${m.needsKey ? 'Needs a Gemini key' : 'via ' + m.via}</span></div><label class="small soft">Effort <select aria-label="${m.n} effort">${['Default','Low','Medium','High'].map(e => `<option ${e === m.eff ? 'selected' : ''}>${e}</option>`).join('')}</select></label></div>`).join('')}
+  </div><div class="row" style="margin-top:12px"><button class="btn" data-act="toggle" data-t="add" aria-expanded="false">Add a model</button></div>
+  <div class="card" id="add" hidden><div class="row"><select aria-label="Provider" id="addVia"><option>OpenRouter</option><option>Umans</option><option>ChatGPT plan</option></select><input type="text" id="addId" placeholder="Model name, e.g. Qwen 4 Max" style="flex:1;min-width:180px"></div>
+   <div class="row" style="margin-top:12px"><button class="btn" data-act="test">Test</button><button class="btn main" data-act="addm" id="addBtn" disabled>Add</button><span class="small soft" id="testOut">Test the model before adding it.</span></div></div>
+  <p class="eyebrow">Judge</p><div class="card"><div class="row"><select id="judge" aria-label="Judge model">${names.map(n => `<option ${n === st.judge ? 'selected' : ''}>${n}</option>`).join('')}</select><label class="small soft">Effort <select aria-label="Judge effort">${['Default','Low','Medium','High'].map(e => `<option ${e === st.judgeEff ? 'selected' : ''}>${e}</option>`).join('')}</select></label></div>
+   <p class="small ${clash ? 'warn' : 'soft'}" style="margin-top:10px">${clash ? st.judge + ' is also answering, so it would score its own answer. Pick a judge that is not answering.' : 'The judge scores every answer without seeing which model wrote it. It also writes the combined answer.'}</p></div>
+  <p class="eyebrow">Connections</p><div class="card">
+   <div class="mrow"><div class="who"><b>OpenRouter</b><br><span class="small soft">Key found</span></div><button class="btn" data-act="say" data-m="OpenRouter answered in 0.8 seconds.">Test</button></div>
+   <div class="mrow"><div class="who"><b>ChatGPT plan</b><br><span class="small soft">Signed in</span></div><button class="btn" data-act="say" data-m="ChatGPT plan answered in 1.4 seconds.">Test</button></div>
+   <div class="mrow"><div class="who"><b>Umans</b><br><span class="small soft">Key found</span></div><button class="btn" data-act="say" data-m="Umans answered in 1.1 seconds.">Test</button></div>
+   <div class="mrow"><div class="who"><b>Gemini</b><br><span class="small warn">No key yet. Add GEMINI_API_KEY to the .env file, then press Test.</span></div><button class="btn" data-act="say" data-m="Gemini: still no key in the .env file.">Test</button></div>
+  </div><p class="small soft" style="margin-top:12px" id="said"></p>`;
+ }};
+function runItem(r, i) { return `<button class="item" data-act="${r.sample ? 'openrun' : 'say'}" data-i="${i}" data-m="This older question is listed to show the layout only."><b>${esc(cut(r.q, 92))}</b><br><span class="soft small">Best: ${r.best}, ${r.score.toFixed(1)} · ${r.n} models${r.mix ? ' · combined' : ''} · ${r.when}</span></button>`; }
+function histList(f) {
+  const rs = st.runs.map((r, i) => [r, i]).filter(([r]) => r.q.toLowerCase().includes(f.toLowerCase()));
+  const setRow = 'business cases'.includes(f.toLowerCase()) ? `<button class="item" data-go="setresult"><b>Set: Business cases</b><br><span class="soft small">3 questions · best average: Kimi K3, 4.30 · 5 models · 20 Dec</span></button>` : '';
+  return (rs.map(([r, i]) => runItem(r, i)).join('') + setRow) || `<p class="soft" style="margin-top:16px">No question matches “${esc(f)}”.</p>`;
+}
+function render() {
+  clearInterval(st.timer);
+  const h = (location.hash.replace('#/', '') || 'ask'); const page = pages[h] ? h : 'ask';
+  view.innerHTML = pages[page]();
+  document.querySelectorAll('.tab[data-go]').forEach(t => { const on = t.dataset.go === page || (t.dataset.go === 'ask' && ['wait','result'].includes(page)) || (t.dataset.go === 'sets' && ['set','setresult'].includes(page)); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
+  scrollTo(0, 0);
+  if (page === 'ask') syncAsk();
+  if (page === 'wait') simulate();
+}
+function syncAsk() {
+  const p = picked(), b = document.getElementById('runBtn'), q = document.getElementById('q');
+  b.textContent = `Ask ${p.length} models`; b.disabled = !q.value.trim() || p.length < 2;
+  document.getElementById('pickNote').textContent = p.length < 2 ? 'Pick at least two models to compare.' : 'This choice applies to this question. Your defaults are on the Models page.';
+}
+function simulate() {
+  const cards = [...document.querySelectorAll('.prog')]; let t = 0;
+  st.timer = setInterval(() => { t++;
+    cards.forEach((c, i) => { const w = Math.min(100, Math.max(0, t - i) * (12 - i * 1.6)); c.querySelector('i').style.width = w + '%'; c.querySelector('span').textContent = w >= 100 ? `Done · ${14 + i * 5} s` : w > 0 ? `Writing · ${Math.round(w * 2.3)} words` : 'Waiting'; });
+    if (cards.every(c => c.querySelector('span').textContent.startsWith('Done'))) { document.getElementById('wt').textContent = `${st.judge} is judging, names hidden`; st.wait = (st.wait || 0) + 1;
+      if (st.wait > 9) { clearInterval(st.timer); st.wait = 0; const r = st.cur; st.runs.unshift({q: r.q, best: r.m[0].n, score: r.m[0].s[1], n: r.m.length, when: 'Today', sample: true}); go('result'); } }
+  }, 170);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-act]'); if (!b) return; const d = b.dataset;
+  if (d.go) { if (d.go === 'ask') st.draft = ''; return location.hash === '#/' + d.go ? render() : go(d.go); }
+  const say = m => { const el = document.getElementById('said'); if (el) el.textContent = m; };
+  switch (d.act) {
+   case 'theme': { const r = document.documentElement, light = r.dataset.theme !== 'light'; r.dataset.theme = light ? 'light' : 'dark'; b.textContent = light ? 'Dark' : 'Light'; break; }
+   case 'sample': document.getElementById('q').value = SETQ[1].q; syncAsk(); break;
+   case 'toggle': { const el = document.getElementById(d.t); el.hidden = !el.hidden; b.setAttribute('aria-expanded', String(!el.hidden)); break; }
+   case 'chip': { const m = M[d.i]; m.on = !m.on; b.setAttribute('aria-pressed', String(m.on)); syncAsk(); break; }
+   case 'run': { const jn = document.getElementById('jn'); st.notes = jn ? jn.value : ''; st.cur = {q: document.getElementById('q').value.trim(), m: [...picked()].sort((x, y) => y.s[1] - x.s[1]), mix: false}; go('wait'); break; }
+   case 'mix': st.cur.mix = d.v === '1'; if (st.runs[0] && st.runs[0].sample) st.runs[0].mix = st.cur.mix; render(); break;
+   case 'copy': { const text = (st.cur.mix ? MIX : st.cur.m[0].a).join('\n\n'); const done = x => { b.textContent = x; }; navigator.clipboard ? navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Copy blocked by the browser')) : done('Copy blocked by the browser'); break; }
+   case 'open': st.cur = {q: SETQ[1].q, m: M.filter(m => m.s).sort((x, y) => y.s[1] - x.s[1]), mix: false}; go('result'); break;
+   case 'openrun': { const r = st.runs[d.i]; st.cur = {q: r.q, m: M.filter(m => m.s && (m.on || true)).sort((x, y) => y.s[1] - x.s[1]).slice(0, r.n), mix: !!r.mix}; go('result'); break; }
+   case 'sw': M[d.i].on = b.checked; render(); break;
+   case 'test': { const id = document.getElementById('addId').value.trim(); document.getElementById('testOut').textContent = id ? `${id} answered in 1.2 seconds.` : 'Type a model name first.'; document.getElementById('addBtn').disabled = !id; break; }
+   case 'addm': { const id = document.getElementById('addId').value.trim(); M.push({n: id, via: document.getElementById('addVia').value, on: false, eff: 'Default'}); render(); break; }
+   case 'say': say(d.m); break;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { st.draft = e.target.value; syncAsk(); }
+  if (e.target.id === 'find') document.getElementById('hist').innerHTML = histList(e.target.value);
+  if (e.target.id === 'addId') { document.getElementById('addBtn').disabled = true; document.getElementById('testOut').textContent = 'Test the model before adding it.'; }
+});
+document.addEventListener('change', e => { if (e.target.id === 'judge') { st.judge = e.target.value; render(); } });
+addEventListener('hashchange', render); render();
+})();
+</script></body></html>
