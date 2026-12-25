@@ -1,6 +1,6 @@
 {
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "promise"],
   "categories": { "correctness": "error", "suspicious": "error" },
-  "rules": { "react/react-in-jsx-scope": "off", "unicorn/consistent-function-scoping": "off", "promise/no-callback-in-promise": "off" },
+  "rules": { "react/react-in-jsx-scope": "off", "unicorn/consistent-function-scoping": "off", "promise/no-callback-in-promise": "off", "jsx-a11y/prefer-tag-over-role": "off" },
   "ignorePatterns": ["dist", "data", "design"]
 }

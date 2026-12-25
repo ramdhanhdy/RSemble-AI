@@ -36,6 +36,9 @@ const WRITERS: Record<string, { pace: number; write: (question: string) => strin
 };
 const PLAIN_WRITER = { pace: 1, write: () => "A short practice answer from a model you added yourself. No AI model wrote it." };
 
+/** Fail whenever they are asked to answer. The broken judge also returns nonsense when it judges. */
+const FAILING = new Set(["thorn", "broken-judge"]);
+
 const ANSWER_BLOCK = /^--- Answer ([A-Z]+) starts \[(\w+)\] ---\n([\s\S]*?)\n--- Answer \1 ends \[\2\] ---$/gm;
 
 /** A score from 2.5 to 4.9 that depends only on the question and the answer, never on who wrote it. */
@@ -71,7 +74,7 @@ function reply(modelId: string, { system, prompt }: ModelRequest): string {
 }
 
 /** `wordDelay` is the pause between words in milliseconds. */
-export function createPracticeGateway(wordDelay = 25): ModelGateway {
+export function createPracticeGateway(wordDelay = 15): ModelGateway {
   return {
     async list(configured) {
       return listing(configured, SERVICES);
@@ -92,7 +95,7 @@ export function createPracticeGateway(wordDelay = 25): ModelGateway {
       const rest = (words: number) => wordDelay > 0 ? pause(wordDelay * words * pace, undefined, { signal }) : undefined;
       const pace = request.system ? 1 : (WRITERS[model.modelId]?.pace ?? 1);
       await rest(10);
-      if (model.modelId === "thorn") throw new ModelError("The practice service has a problem on its side. Try again later.");
+      if (FAILING.has(model.modelId) && !request.system) throw new ModelError("The practice service has a problem on its side. Try again later.");
       for (const piece of text.match(/\s*\S+\s*$|\s*\S+/g) ?? []) {
         onText?.(piece);
         await rest(1);
