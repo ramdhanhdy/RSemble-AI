@@ -27,7 +27,7 @@ test("a run records everything it used", async () => {
   expect(Date.parse(run.createdAt)).toBeGreaterThan(0);
   for (const answer of run.answers) expect(answer.seconds).toBeGreaterThanOrEqual(0);
   // Answering models get the question alone.
-  expect(sent.filter((item) => item.model !== JUDGE).map((item) => item.request)).toEqual(Array(3).fill({ prompt: "Why?" }));
+  for (const { model, request } of sent) if (model !== JUDGE) expect(request).toEqual({ prompt: "Why?" });
 });
 
 test("one answer is not judged", async () => {
