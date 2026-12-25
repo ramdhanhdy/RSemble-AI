@@ -17,6 +17,8 @@ export interface Progress {
   state: LiveState;
   /** Tells whoever is watching that the state is different now. */
   changed(): void;
+  /** While models are answering: cancels those still working, so the judge can start. */
+  judgeNow?: () => void;
 }
 
 export interface Work {
@@ -39,18 +41,21 @@ function wordCounter() {
   };
 }
 
-async function answerOne(model: ModelUse, question: string, gateway: ModelGateway, live: LiveModel, work: Work): Promise<RunAnswer> {
+type Outcome = { text: string } | { error: string } | { stopped: true };
+
+async function answerOne(model: ModelUse, question: string, gateway: ModelGateway, live: LiveModel, work: Work, early: AbortSignal): Promise<RunAnswer> {
   const start = performance.now();
   const count = wordCounter();
-  const finish = (result: { text: string } | { error: string }): RunAnswer => {
+  const finish = (result: Outcome): RunAnswer => {
     const seconds = secondsSince(start);
-    Object.assign(live, { seconds, status: "error" in result ? "failed" : "done" }, "error" in result ? result : {});
+    const status = "text" in result ? "done" : "error" in result ? "failed" : "stopped";
+    Object.assign(live, { seconds, status }, "error" in result ? result : {});
     work.progress?.changed();
     return { model, seconds, ...result };
   };
   try {
     const text = await gateway.stream(model, { prompt: question }, {
-      signal: work.signal,
+      signal: AbortSignal.any([work.signal, early]),
       onText(piece) {
         live.words = count(piece);
         if (live.words > 0) live.status = "writing";
@@ -60,7 +65,7 @@ async function answerOne(model: ModelUse, question: string, gateway: ModelGatewa
     return finish(text.trim() ? { text } : { error: "It returned an empty answer." });
   } catch (error) {
     work.signal.throwIfAborted();
-    return finish({ error: reasonOf(error) });
+    return finish(early.aborted ? { stopped: true } : { error: reasonOf(error) });
   }
 }
 
@@ -97,11 +102,17 @@ export async function performRun(request: RunRequest, gateway: ModelGateway, wor
   const start = performance.now();
   const createdAt = new Date().toISOString();
   const live = models.map(({ name }): LiveModel => ({ name, status: "waiting", words: 0 }));
+  const early = new AbortController();
   if (work.progress) {
-    Object.assign(work.progress.state, { phase: "answering", question, models: live });
+    const { state } = work.progress;
+    Object.assign(state, { phase: "answering", question, models: live });
+    // The judge needs two answers to compare.
+    work.progress.judgeNow = () => {
+      if (state.phase === "answering" && live.filter(({ status }) => status === "done").length >= 2) early.abort();
+    };
     work.progress.changed();
   }
-  const answers = await Promise.all(models.map((model, index) => answerOne(model, question, gateway, live[index]!, work)));
+  const answers = await Promise.all(models.map((model, index) => answerOne(model, question, gateway, live[index]!, work, early.signal)));
   const run: Run = {
     id: randomUUID(),
     createdAt,

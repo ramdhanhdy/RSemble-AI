@@ -15,13 +15,14 @@ export function SetRunPage({ id }: { id: string }) {
     if (last?.phase === "stopped") go("sets");
     else if (last?.phase !== "failed") void reload();
   });
+  const tell = (what: "stop" | "judge-now") => () => run(() => call("POST", `/live/${id}/${what}`));
   if (data?.result) return <SetResult result={data.result} />;
   if (error) return <Problem text={error} />;
   if (live?.phase === "failed") return <Problem text={live.error ?? ""} />;
   return (
     <>
       <Problem text={stopError} />
-      {live && <LiveProgress state={live} onStop={() => run(() => call("POST", `/live/${id}/stop`))} />}
+      {live && <LiveProgress state={live} onStop={tell("stop")} onJudgeNow={tell("judge-now")} />}
     </>
   );
 }

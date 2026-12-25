@@ -105,7 +105,9 @@ export function RunResult(props: ResultProps) {
   const { judging } = run;
   const answered = run.answers.filter((answer) => answer.text !== undefined);
   const failed = run.answers.filter((answer) => answer.error !== undefined);
-  const facts = [judging.status === "done" && `Judged by ${run.judge.name} with the model names hidden`, day(run.createdAt), longTime(run.seconds)];
+  const stopped = run.answers.filter((answer) => answer.stopped).map((answer) => answer.model.name);
+  const judged = judging.status === "done" && `Judged by ${run.judge.name} with the model names hidden`;
+  const facts = [judged, day(run.createdAt), longTime(run.seconds), stopped.length > 0 && `Stopped early: ${stopped.join(", ")}`];
   return (
     <>
       {run.setRunId && (

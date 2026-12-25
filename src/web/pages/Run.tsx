@@ -15,7 +15,8 @@ export function RunPage({ id }: { id: string }) {
     else if (last?.phase !== "failed") void reload();
   });
 
-  const stop = () => act(() => call("POST", `/live/${id}/stop`));
+  const tell = (what: "stop" | "judge-now") => () => act(() => call("POST", `/live/${id}/${what}`));
+  const stop = tell("stop");
   const start = (work: "judge" | "combine") =>
     act(async () => {
       await call("POST", `/runs/${id}/${work}`);
@@ -24,7 +25,7 @@ export function RunPage({ id }: { id: string }) {
 
   if (error && !data?.run) return <Problem text={error} />;
   if (live?.phase === "failed") return <Problem text={live.error ?? ""} />;
-  if (live && live.phase !== "combining") return <LiveProgress state={live} onStop={stop} />;
+  if (live && live.phase !== "combining") return <LiveProgress state={live} onStop={stop} onJudgeNow={tell("judge-now")} />;
   return (
     <>
       <Problem text={actionError} />

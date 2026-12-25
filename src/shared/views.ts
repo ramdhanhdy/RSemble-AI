@@ -27,7 +27,7 @@ export interface SettingsView {
 
 export interface LiveModel {
   name: string;
-  status: "waiting" | "writing" | "done" | "failed";
+  status: "waiting" | "writing" | "done" | "failed" | "stopped";
   words: number;
   seconds?: number;
   error?: string;

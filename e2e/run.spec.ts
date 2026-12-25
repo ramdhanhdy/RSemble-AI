@@ -117,3 +117,12 @@ test("stop cancels the run and saves nothing", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
   await expect(page.getByText("Will this be stopped?")).toHaveCount(0);
 });
+
+test("Judge now scores the answers that are in and names the models stopped early", async ({ page }) => {
+  await ask(page, "Can the judge start early?");
+  await page.getByRole("button", { name: /^Judge the \d answers now$/ }).click();
+  await expect(page.getByText("Best answer")).toBeVisible();
+  await expect(page.getByText(/ · Stopped early: Practice \w+(, Practice \w+)?$/)).toBeVisible();
+  await expect(page.getByText("did not answer")).toHaveCount(0);
+  expect([2, 3]).toContain(await page.locator(".score").count());
+});

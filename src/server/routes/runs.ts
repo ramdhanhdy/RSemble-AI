@@ -46,6 +46,11 @@ export function runRoutes(tools: Tools): Hono {
     return c.json({});
   });
 
+  routes.post("/live/:id/judge-now", (c) => {
+    live.judgeNow(c.req.param("id"));
+    return c.json({});
+  });
+
   routes.get("/live/:id", (c) => {
     const id = c.req.param("id");
     const state = found(live.state(id), "This run");

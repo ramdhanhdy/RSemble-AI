@@ -5,6 +5,7 @@ function statusOf(model: LiveModel): string {
   if (model.status === "waiting") return "Waiting";
   if (model.status === "writing") return `Writing · ${count(model.words, "word")}`;
   if (model.status === "failed") return `Failed · ${model.error}`;
+  if (model.status === "stopped") return "Stopped early";
   return `Done · ${shortTime(model.seconds ?? 0)}`;
 }
 
@@ -26,7 +27,9 @@ function ModelRow({ model }: { model: LiveModel }) {
 }
 
 /** Work in progress: one row per model, then the judge. */
-export function LiveProgress({ state, onStop }: { state: LiveState; onStop: () => void }) {
+export function LiveProgress({ state, onStop, onJudgeNow }: { state: LiveState; onStop: () => void; onJudgeNow: () => void }) {
+  const done = state.models.filter((model) => model.status === "done").length;
+  const working = state.models.some(({ status }) => status === "waiting" || status === "writing");
   const judging = `${state.judge} is judging, names hidden`;
   const isJudging = state.phase === "judging";
   const answering = state.set ? `Question ${state.set.number} of ${state.set.total}` : `Getting ${state.models.length} answers`;
@@ -43,6 +46,11 @@ export function LiveProgress({ state, onStop }: { state: LiveState; onStop: () =
         </p>
       )}
       <div className="row gap-large">
+        {state.phase === "answering" && done >= 2 && working && (
+          <button type="button" className="btn main" onClick={onJudgeNow}>
+            Judge the {done} answers now
+          </button>
+        )}
         <button type="button" className="btn" onClick={onStop}>
           Stop
         </button>

@@ -40,6 +40,8 @@ export interface RunAnswer {
   seconds: number;
   text?: string;
   error?: string;
+  /** Present when "Judge now" cancelled the model before it finished. */
+  stopped?: true;
   mark?: Mark;
 }
 
