@@ -1,0 +1,123 @@
+/* Lists and tables. */
+/* A list of past work, set like the contents page of a magazine. */
+main {
+  counter-reset: entry;
+}
+.item {
+  counter-increment: entry;
+  position: relative;
+  display: block;
+  padding: 20px 44px 20px 56px;
+  border-top: 1px solid var(--line);
+}
+.item::before {
+  content: counter(entry, decimal-leading-zero) / "";
+  position: absolute;
+  left: 0;
+  top: 27px;
+  color: var(--faint);
+  font: 12px/1 var(--mono);
+}
+.item::after {
+  content: "→" / "";
+  position: absolute;
+  right: 4px;
+  top: 22px;
+  color: var(--accent-ink);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s var(--ease-out);
+}
+.item b {
+  font: 400 23px/1.25 var(--serif);
+  transition: color 0.2s ease;
+}
+.item .small {
+  font: 12px/1.9 var(--mono);
+}
+ul.plain {
+  list-style: none;
+  padding: 0;
+}
+ul.plain li {
+  padding: 6px 0 6px 20px;
+  position: relative;
+}
+ul.plain li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 18px;
+  width: 8px;
+  height: 1px;
+  background: var(--soft);
+}
+ul.plain + b {
+  display: block;
+  margin-top: 14px;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 13px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+th {
+  font: 500 11.5px/1.6 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+td:not(:first-child) {
+  font-family: var(--mono);
+  font-size: 15px;
+}
+td.top {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+.mrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.mrow:first-child {
+  padding-top: 0;
+}
+.mrow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.mrow .who {
+  flex: 1;
+  min-width: 150px;
+}
+.mrow b {
+  font-weight: 500;
+}
+@media (max-width: 560px) {
+  .item {
+    padding-left: 40px;
+  }
+}

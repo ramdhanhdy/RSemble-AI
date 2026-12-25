@@ -21,7 +21,7 @@ Rules for the rebuild:
 
 ## Screens
 
-`design/mockup.html` is the reference for layout, wording, spacing and colours. Open it in a browser and click through it. The built app must match it; where this document and the mockup disagree, ask before building.
+`design/mockup.html` is the reference for what each screen holds and for its wording. Open it in a browser and click through it. `design/DESIGN.md` is the reference for colour, type, layout and motion, which replaced the look of the mockup on 25 December 2026. Where this document and either reference disagree, ask before building.
 
 ### Ask (home)
 
@@ -92,7 +92,7 @@ One Node program serves both the interface and a small API. One repository, one 
 |---|---|
 | Language | TypeScript, strict |
 | Server | Node 22 or newer, Hono |
-| Interface | React with Vite. Plain CSS using the colour and spacing values from the mockup. No component library. |
+| Interface | React with Vite. Plain CSS using the values in `design/DESIGN.md`. No component library and no animation library. Fonts are bundled with the app. |
 | Model calls | `@earendil-works/pi-ai`, behind one small module the rest of the app talks to |
 | Live updates | Server-sent events from server to browser |
 | Storage | JSON files under `data/` (ignored by git): `settings.json`, `runs/<id>.json`, `sets/<id>.json`, `set-runs/<id>.json` |
@@ -115,7 +115,7 @@ A **practice mode** (`RSEMBLE_FAKE=1`) replaces the model module with built-in p
 
 ### Limits that keep it small
 
-- App source without tests: at most 4,000 lines.
+- App source without tests: at most 4,600 lines. The limit was 4,000 until the visual redesign of 25 December 2026, which added about 500 lines of styles.
 - No source file longer than 300 lines. One idea per file.
 - At most 12 runtime dependencies.
 - `npm run size` checks all three and fails when one is exceeded.
@@ -126,7 +126,7 @@ A **practice mode** (`RSEMBLE_FAKE=1`) replaces the model module with built-in p
 2. `npm run check` passes: types, lint, tests, build and the size limits.
 3. In practice mode, the interface checks pass for: ask and get a ranked result; combine and go back; one model failing; judging failing and Judge again; stop; create a set, run it and open a question from the table; search history; add a model only after its test; the judge-also-answers warning; both themes; phone width without sideways scrolling.
 4. Tests prove rules 1, 2, 3 and 5 above. For rule 1, a test inspects the exact request sent to the judge and finds no model or service name outside the answer texts.
-5. The screens match `design/mockup.html` in layout, wording and colours.
+5. The screens match `design/mockup.html` in content and wording, and `design/DESIGN.md` in look and motion.
 6. `README.md` says what the app is, how to start it, where the keys go and how to sign in to a ChatGPT plan. `AGENTS.md` has the commands and the rules above in under 60 lines.
 
 Checks with real models (keys, sign-in, real answers) happen after the build, with the owner.

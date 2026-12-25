@@ -1,4 +1,5 @@
 import type { LiveState, RunPage as RunPageData } from "../../shared/views.ts";
+import { useState } from "react";
 import { call, useAction, useLive, useLoad } from "../api.ts";
 import { LiveProgress } from "../parts/LiveProgress.tsx";
 import { Problem } from "../parts/Problem.tsx";
@@ -9,7 +10,9 @@ import { go } from "../route.ts";
 export function RunPage({ id }: { id: string }) {
   const { data, error, reload } = useLoad<RunPageData>(`/runs/${id}`);
   const { error: actionError, run: act } = useAction();
+  const [fresh, setFresh] = useState(false);
   const live = useLive(data?.live, (last?: LiveState) => {
+    setFresh(last?.phase === "finished" && !data?.run);
     // A new run that was stopped leaves nothing to show.
     if (last?.phase === "stopped" && !data?.run) go("ask");
     else if (last?.phase !== "failed") void reload();
@@ -29,7 +32,7 @@ export function RunPage({ id }: { id: string }) {
   return (
     <>
       <Problem text={actionError} />
-      {data?.run && <RunResult run={data.run} combining={live?.phase === "combining"} onStart={start} onStop={stop} />}
+      {data?.run && <RunResult run={data.run} combining={live?.phase === "combining"} fresh={fresh} onStart={start} onStop={stop} />}
     </>
   );
 }

@@ -56,14 +56,14 @@ test("switches and efforts are kept, and connections can be tested", async ({ pa
 test("the theme follows the system until it is switched by hand", async ({ page }) => {
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   await page.emulateMedia({ colorScheme: "light" });
-  await expect.poll(background).toBe("rgb(248, 248, 246)");
+  await expect.poll(background).toBe("rgb(243, 240, 232)");
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(background).toBe("rgb(12, 12, 14)");
+  await expect.poll(background).toBe("rgb(10, 10, 11)");
   await page.getByRole("button", { name: "Light" }).click();
-  expect(await background()).toBe("rgb(248, 248, 246)");
+  expect(await background()).toBe("rgb(243, 240, 232)");
   await page.reload();
   await expect(page.getByRole("button", { name: "Dark" })).toBeVisible();
-  expect(await background()).toBe("rgb(248, 248, 246)");
+  expect(await background()).toBe("rgb(243, 240, 232)");
 });
 
 test("nothing scrolls sideways at phone width", async ({ page }) => {

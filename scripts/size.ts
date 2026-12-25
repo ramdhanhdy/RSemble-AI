@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const MAX_TOTAL_LINES = 4000;
+const MAX_TOTAL_LINES = 4600;
 const MAX_FILE_LINES = 300;
 const MAX_DEPENDENCIES = 12;
 

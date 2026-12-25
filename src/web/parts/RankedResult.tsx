@@ -19,8 +19,9 @@ export function RankedResult({ run, combining, onStart, onStop }: ResultProps) {
 
   return (
     <>
+      <h2 className="eyebrow">{onTop ? "Combined" : "Winner"}</h2>
       {onTop ? (
-        <div className="card">
+        <div className="card best">
           <span className="tag">Combined answer</span>
           <h2>
             Written by {onTop.by.name} from {answers.length} answers
@@ -63,7 +64,7 @@ export function RankedResult({ run, combining, onStart, onStop }: ResultProps) {
 function BestAnswer({ best, note, children }: { best: ScoredAnswer; note: (text: string) => string; children: React.ReactNode }) {
   const { model, mark, text } = best;
   return (
-    <div className="card">
+    <div className="card best">
       <div className="row">
         <div>
           <span className="tag">Best answer</span>

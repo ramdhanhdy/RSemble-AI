@@ -12,9 +12,9 @@ function statusOf(model: LiveModel): string {
 /** The length of an answer is not known before it ends, so the bar slows down as it fills. */
 const filled = ({ status, words }: LiveModel) => (status === "done" ? 100 : status === "writing" ? 95 * (1 - Math.exp(-words / 200)) : 0);
 
-function ModelRow({ model }: { model: LiveModel }) {
+function ModelRow({ model, masked }: { model: LiveModel; masked: boolean }) {
   return (
-    <div className="card" data-testid="progress-row">
+    <div className={`card lane ${masked ? "masked" : ""}`} data-status={model.status} data-testid="progress-row">
       <div className="row">
         <b>{model.name}</b>
         <span className={`small push ${model.status === "failed" ? "warn" : "soft"}`}>{statusOf(model)}</span>
@@ -36,9 +36,9 @@ export function LiveProgress({ state, onStop, onJudgeNow }: { state: LiveState; 
   return (
     <>
       <h1 aria-live="polite">{isJudging && !state.set ? judging : answering}</h1>
-      <p className="soft">{cut(state.question, 150)}</p>
+      <p className="question soft wide">{cut(state.question, 150)}</p>
       {state.models.map((model) => (
-        <ModelRow key={model.name} model={model} />
+        <ModelRow key={model.name} model={model} masked={isJudging} />
       ))}
       {isJudging && state.set && (
         <p className="gap-large" aria-live="polite">

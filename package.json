@@ -20,6 +20,9 @@
   },
   "dependencies": {
     "@earendil-works/pi-ai": "^1.11.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@hono/node-server": "^2.2.0",
     "hono": "^5.0.5",
     "react": "^19.3.1",

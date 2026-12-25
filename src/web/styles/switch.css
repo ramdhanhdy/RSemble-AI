@@ -19,7 +19,7 @@
   height: 18px;
   border-radius: 50%;
   background: var(--text);
-  transition: transform 0.15s ease-out;
+  transition: transform 0.2s var(--ease-out);
 }
 .switch:checked {
   background: var(--accent);

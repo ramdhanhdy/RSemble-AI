@@ -5,7 +5,8 @@ RSemble is a personal web app that runs on your own computer. You type a questio
 You can also save a list of questions as a set and run it to see which model does best on your kind of work.
 
 - What it does and how it is built: [docs/SPEC.md](docs/SPEC.md)
-- What it looks like: open [design/mockup.html](design/mockup.html) in a browser
+- How it looks and moves: [design/DESIGN.md](design/DESIGN.md)
+- What each screen holds: open [design/mockup.html](design/mockup.html) in a browser
 
 ## Start it
 

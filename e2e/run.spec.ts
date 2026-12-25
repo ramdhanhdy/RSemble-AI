@@ -126,3 +126,21 @@ test("Judge now scores the answers that are in and names the models stopped earl
   await expect(page.getByText("did not answer")).toHaveCount(0);
   expect([2, 3]).toContain(await page.locator(".score").count());
 });
+
+test("the standings open in the judge's order with the names hidden, then sort by score", async ({ page }) => {
+  await ask(page, "Do the standings sort themselves?");
+  const board = page.getByRole("list", { name: "Standings" });
+  await expect(page.getByText("As the judge saw them")).toBeVisible();
+  expect(await board.locator(".rank").allTextContents()).toEqual(["A", "B", "C", "D"]);
+
+  await expect(page.getByText("Standings", { exact: true })).toBeVisible();
+  expect(await board.locator(".rank").allTextContents()).toEqual(["1", "2", "3", "4"]);
+  const scores = await page.locator("details .score, .best .score").allTextContents();
+  await expect.poll(() => board.locator(".points").allTextContents()).toEqual(scores.map((score) => Number.parseFloat(score).toFixed(1)).toSorted().toReversed());
+  await expect(board.getByText("Practice Maple")).toBeVisible();
+
+  // Opened again later, the result is simply there.
+  await page.reload();
+  await expect(page.getByText("Standings", { exact: true })).toBeVisible();
+  await expect(page.getByText("As the judge saw them")).toHaveCount(0);
+});

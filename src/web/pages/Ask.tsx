@@ -18,7 +18,9 @@ export function AskPage() {
   const recent = history.data?.filter((entry) => entry.kind === "run").slice(0, 3) ?? [];
   return (
     <>
-      <h1>What do you want answered?</h1>
+      <h1 className="hero">
+        What do you want <em>answered?</em>
+      </h1>
       <Problem text={settings.error} />
       {settings.data && <AskForm settings={settings.data} />}
       {recent.length > 0 && <h2 className="eyebrow">Recent</h2>}

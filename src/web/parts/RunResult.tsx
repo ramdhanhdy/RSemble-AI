@@ -8,10 +8,13 @@ import { AnswerText } from "./AnswerText.tsx";
 import { CopyButton } from "./CopyButton.tsx";
 import { Problem } from "./Problem.tsx";
 import { RankedResult } from "./RankedResult.tsx";
+import { Standings } from "./Standings.tsx";
 
 export interface ResultProps {
   run: Run;
   combining: boolean;
+  /** True when the run finished while this page was open, so the standings play their opening. */
+  fresh: boolean;
   onStart: (work: "judge" | "combine") => void;
   onStop: () => void;
 }
@@ -117,7 +120,8 @@ export function RunResult(props: ResultProps) {
           </a>
         </p>
       )}
-      <p className={`soft ${run.setRunId ? "" : "crumb"}`}>{run.question}</p>
+      <p className={`question wide ${run.setRunId ? "" : "crumb"}`}>{run.question}</p>
+      {ranked(run).length > 0 && <Standings answers={ranked(run)} fresh={props.fresh} />}
       {ranked(run).length > 0 && <RankedResult {...props} />}
       {judging.status === "failed" && <NotJudged run={run} reason={judging.reason} onJudge={() => onStart("judge")} />}
       {judging.status === "not-needed" && (answered[0] ? <OnlyAnswer answer={answered[0]} /> : <NoAnswer run={run} />)}
@@ -129,7 +133,7 @@ export function RunResult(props: ResultProps) {
         </div>
       ))}
       <AcrossAnswers run={run} />
-      <p className="small soft gap-large">{facts.filter(Boolean).join(" · ")}</p>
+      <p className="facts soft">{facts.filter(Boolean).join(" · ")}</p>
     </>
   );
 }

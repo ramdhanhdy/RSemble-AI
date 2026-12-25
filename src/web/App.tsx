@@ -9,6 +9,7 @@ import { SetPage } from "./pages/Set.tsx";
 import { SetRunPage } from "./pages/SetRun.tsx";
 import { SetsPage } from "./pages/Sets.tsx";
 import { Header } from "./parts/Header.tsx";
+import { Spotlight } from "./parts/Spotlight.tsx";
 import { useRoute } from "./route.ts";
 
 const PAGES: Record<string, (id: string) => ReactNode> = {
@@ -37,6 +38,7 @@ export function App() {
   return (
     <>
       {data?.practice && <div className="note">Practice mode with built-in answers. No AI model is called.</div>}
+      <Spotlight />
       <Header page={page} />
       <Page key={`${page}/${route.id}`}>{PAGES[page]!(route.id)}</Page>
     </>

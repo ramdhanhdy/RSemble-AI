@@ -2,13 +2,15 @@
 .answer {
   margin-top: 14px;
   font-size: 17px;
-  line-height: 1.65;
+  line-height: 1.7;
+  max-width: 68ch;
 }
 .answer > * + * {
   margin-top: 12px;
 }
 .answer :is(h1, h2, h3, h4) {
   font-size: 18px;
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0;
   margin: 20px 0 0;
@@ -20,11 +22,11 @@
   margin-top: 4px;
 }
 .answer a {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
 }
 .answer code {
-  font: 0.88em/1.5 Consolas, ui-monospace, monospace;
+  font: 0.88em/1.5 var(--mono);
 }
 .answer pre {
   background: var(--bg);
@@ -43,9 +45,13 @@
   border-top: 1px solid var(--line);
 }
 .answer table {
+  min-width: 440px;
   font-size: 15px;
 }
 .answer :is(th, td) {
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
   text-align: left;
   vertical-align: top;
 }
