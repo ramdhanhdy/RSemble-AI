@@ -89,12 +89,13 @@ export function createPracticeGateway(wordDelay = 25): ModelGateway {
       signal.throwIfAborted();
       if (model.service !== "practice") throw new ModelError("Needs a key. See Models.");
       const text = reply(model.modelId, request);
+      const rest = (words: number) => wordDelay > 0 ? pause(wordDelay * words * pace, undefined, { signal }) : undefined;
       const pace = request.system ? 1 : (WRITERS[model.modelId]?.pace ?? 1);
-      await pause(wordDelay * 10 * pace, undefined, { signal });
+      await rest(10);
       if (model.modelId === "thorn") throw new ModelError("The practice service has a problem on its side. Try again later.");
       for (const piece of text.match(/\s*\S+\s*$|\s*\S+/g) ?? []) {
         onText?.(piece);
-        await pause(wordDelay * pace, undefined, { signal });
+        await rest(1);
       }
       return text;
     },

@@ -10,7 +10,5 @@ export const config = {
   dataFolder: practice ? join(data, "practice") : data,
   envFile: join(root, ".env"),
   builtInterface: join(root, "dist"),
-  /** This computer only. */
-  host: "127.0.0.1",
   port: Number(process.env.RSEMBLE_PORT ?? 4310),
 };
